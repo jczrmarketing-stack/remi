@@ -48,6 +48,9 @@ def _arrancar(tmp_path, monkeypatch):
     # Nunca la bóveda real: desde la mudanza al disco interno (B3) `correr_newsletter` la encontraba y
     # lanzaba la noche entera de verdad (YouTube, descubridor, 541 s y escribía en la mente real).
     monkeypatch.setattr(noche, "correr_newsletter", lambda *a, **k: "bóveda falsa de prueba: 0 ok")
+    # Ni los mapas reales: `cerrar_f13` ejecuta `scripts/mapa.py`, que reescribe `docs/MAPA.md` del
+    # checkout y el MAPA de la mente real. Cada corrida de la suite dejaba el repo modificado (3-dic).
+    monkeypatch.setattr(noche, "cerrar_f13", lambda: {"mapas": "falsos de prueba"})
     (tmp_path / "proyectos").mkdir(parents=True, exist_ok=True)
     (tmp_path / "episodios").mkdir(parents=True, exist_ok=True)
     return noche, db, sembrar_conocimiento
@@ -404,7 +407,10 @@ def test_correr_trabaja_callado_sin_reporte_ni_newsletter_ni_pregunta(tmp_path, 
     monkeypatch.setattr(noche, "correr_newsletter", lambda *a, **k: llamadas.append("newsletter") or "")
     monkeypatch.setattr(noche.preguntas, "avisar_por_telegram_si_toca", lambda *a, **k: llamadas.append("pregunta"))
     monkeypatch.setattr(noche, "recalcular_vectores", lambda: 0)
+    cierres = []
+    monkeypatch.setattr(noche, "cerrar_f13", lambda: cierres.append("f13") or {})
 
     noche.correr(date.today())
 
     assert llamadas == []
+    assert cierres == ["f13"]   # la noche sigue cerrando F1.3, pero aquí no regenera los mapas de verdad
