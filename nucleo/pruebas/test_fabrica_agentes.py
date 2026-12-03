@@ -113,6 +113,16 @@ def test_comando_trae_json_schema_settings_y_stream_json(tmp_path):
     assert "Edit" not in planificador[planificador.index("--allowedTools") + 1]
 
 
+def test_el_revisor_solo_lee(tmp_path):
+    cmd = agentes.comando("revisor", "sonnet", tmp_path)
+    herramientas = cmd[cmd.index("--tools") + 1].split(",")
+    assert len(herramientas) == 3
+    assert set(herramientas) == {"Read", "Grep", "Glob"}
+    permitidas = cmd[cmd.index("--allowedTools") + 1]
+    for prohibida in ("Edit", "Write", "Bash"):
+        assert prohibida not in permitidas
+
+
 def test_llamar_pasa_worktree_y_portero_en_el_entorno(tmp_path, pedido):
     grabado: dict = {}
     agentes.llamar("revisor", "mira", tmp_path, pedido,
