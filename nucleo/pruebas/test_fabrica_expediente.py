@@ -53,6 +53,18 @@ def test_toca_y_riesgo_viajan_ida_y_vuelta(tmp_path):
     assert meta["vueltas"] == 1
 
 
+def test_base_sha_viaja_ida_y_vuelta(tmp_path):
+    id_ = expediente.crear("Una idea", "remi", "main", raiz=tmp_path)
+    sha = "3f2a9c1e7b4d8a6f0e5c2b9d1a7e4f3c8b6d0a2e"
+    expediente.cambiar(id_, raiz=tmp_path, base_sha=sha)
+    meta = expediente.leer(id_, raiz=tmp_path)["meta"]
+    assert meta["base_sha"] == sha
+    assert isinstance(meta["base_sha"], str)
+    assert meta["estado"] == "idea"
+    assert meta["repo"] == "remi"
+    assert meta["base"] == "main"
+
+
 def test_listar_trae_el_mas_nuevo_primero(tmp_path):
     a = expediente.crear("Primera", "remi", "main", raiz=tmp_path)
     b = expediente.crear("Segunda", "remi", "main", raiz=tmp_path)
